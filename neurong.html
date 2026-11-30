@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Нейро Новый год — Адвент-календарь</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root {
+  --green: #294536;
+  --green-light: #e5ebe4;
+  --sage: #87988a;
+  --cream: #f3f0e8;
+  --white: #fffefa;
+  --terracotta: #b66c55;
+  --gold: #b89b68;
+  --text: #303b36;
+  --muted: #788078;
+  --line: #deded4;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--text);
+  font: 15px 'DM Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header, main {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding-left: 28px;
+  padding-right: 28px;
+}
+
+header {
+  height: 68px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--green);
+  font: 600 19px 'Playfair Display', Georgia, serif;
+}
+
+.logo {
+  color: var(--terracotta);
+  font-size: 25px;
+}
+
+.author-toggle {
+  border: 1px solid var(--line);
+  background: transparent;
+  border-radius: 6px;
+  padding: 9px 14px;
+  color: var(--green);
+  font: 12px 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.author-toggle:hover {
+  background: var(--green);
+  color: white;
+}
+
+main {
+  flex: 1;
+  padding-top: 40px;
+  padding-bottom: 55px;
+}
+
+h1, h2, p { margin: 0; }
+
+.intro-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+.eyebrow {
+  color: var(--terracotta);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 600 clamp(34px, 5vw, 55px)/1.12 'Playfair Display', Georgia, serif;
+  letter-spacing: -.035em;
+  color: var(--green);
+  max-width: 650px;
+  margin-bottom: 12px;
+}
+
+.intro {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 620px;
+}
+
+.intro-note {
+  max-width: 205px;
+  border-left: 2px solid var(--terracotta);
+  padding: 5px 0 5px 14px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+  flex-shrink: 0;
+}
+
+.calendar-strip {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 19px 22px 16px;
+  margin-bottom: 30px;
+}
+
+.settings-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 15px;
+}
+
+.settings h2 {
+  font: 600 20px 'Playfair Display', Georgia, serif;
+  color: var(--green);
+}
+
+.progress-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--terracotta);
+}
+
+.grid-days {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.day-btn {
+  min-height: 38px;
+  border: 1px solid var(--line);
+  background: var(--cream);
+  color: var(--green);
+  font: 600 13px 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: .2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.day-btn:hover:not(.locked) {
+  background: var(--green-light);
+  border-color: var(--sage);
+}
+
+.day-btn[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+  box-shadow: inset 0 -3px 0 var(--gold);
+}
+
+.day-btn.today:not([aria-pressed="true"]) {
+  border: 1px solid var(--terracotta);
+  color: var(--terracotta);
+}
+
+.day-btn.locked {
+  background: #f0efeb;
+  color: #b8b8b0;
+  cursor: not-allowed;
+}
+
+.day-btn .lock-icon {
+  font-size: 9px;
+}
+
+.legend-note {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 12px;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--terracotta);
+  outline-offset: 3px;
+}
+
+/* Основная композиция дня */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(260px, .75fr) minmax(0, 1.55fr);
+  gap: 30px;
+  align-items: stretch;
+}
+
+.day-feature {
+  background: var(--green);
+  color: var(--cream);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  min-height: 390px;
+  position: relative;
+  overflow: hidden;
+}
+
+.day-feature::after {
+  content: "✳";
+  position: absolute;
+  right: -25px;
+  bottom: -65px;
+  font-size: 190px;
+  color: rgba(255,255,255,.045);
+  pointer-events: none;
+}
+
+.day-feature-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.stamp {
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #d7c6a2;
+}
+
+.day-label {
+  font-size: 10px;
+  color: #bdc9bd;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+
+.medal {
+  font: 600 clamp(90px, 12vw, 145px)/1 'Playfair Display', Georgia, serif;
+  color: #e6d9bb;
+  letter-spacing: -.08em;
+  margin: auto 0 18px -8px;
+  position: relative;
+  z-index: 1;
+}
+
+.wish {
+  font: 500 21px/1.45 'Playfair Display', Georgia, serif;
+  color: white;
+  max-width: 400px;
+  position: relative;
+  z-index: 1;
+  padding-top: 17px;
+  border-top: 1px solid rgba(255,255,255,.25);
+}
+
+/* Правая часть */
+
+.tasks-area {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tasks-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tasks-heading h2 {
+  color: var(--green);
+  font: 600 23px 'Playfair Display', Georgia, serif;
+}
+
+.tasks-heading span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.cards-stack {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  text-align: left;
+}
+
+.neuro-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 23px 20px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.neuro-box:first-child {
+  border-top: 3px solid var(--sage);
+}
+
+.neuro-box:last-child {
+  border-top: 3px solid var(--terracotta);
+}
+
+.neuro-title {
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 17px;
+  line-height: 1.5;
+}
+
+/* Добавили стили для названия задачи */
+.math-title {
+  font: 600 17px 'Playfair Display', Georgia, serif;
+  color: var(--terracotta);
+  margin-bottom: 10px;
+  line-height: 1.3;
+}
+
+.neuro-text {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.answer-btn {
+  margin-top: auto;
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid var(--terracotta);
+  color: var(--terracotta);
+  font: 600 12px 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.answer-btn:hover {
+  background: var(--terracotta);
+  color: white;
+}
+
+.answer-text {
+  display: none;
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--green);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.answer-text.visible {
+  display: block;
+}
+
+.bottom {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.copy {
+  background: var(--green);
+  border: 1px solid var(--green);
+  color: white;
+  padding: 12px 20px;
+  font: 600 12px 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.copy:hover {
+  background: var(--terracotta);
+  border-color: var(--terracotta);
+}
+
+.status {
+  color: var(--green);
+  font-size: 12px;
+  min-height: 18px;
+}
+
+/* Подвал */
+
+footer {
+  border-top: 1px solid var(--line);
+  padding: 23px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+footer a {
+  color: var(--green);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+footer a:hover {
+  color: var(--terracotta);
+}
+
+.footer-links {
+  margin-bottom: 5px;
+}
+
+/* Адаптация */
+
+@media (max-width: 780px) {
+  header, main {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  main { padding-top: 27px; }
+
+  .intro-row {
+    display: block;
+  }
+
+  .intro-note {
+    margin-top: 17px;
+    max-width: none;
+  }
+
+  .grid-days {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .day-feature {
+    min-height: 280px;
+  }
+
+  .medal {
+    font-size: 105px;
+    margin-top: 25px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand { font-size: 16px; }
+  .author-toggle { font-size: 10px; padding: 8px; }
+  .calendar-strip { padding: 15px 12px; }
+  .grid-days { gap: 5px; }
+  .day-btn { min-height: 35px; }
+  .cards-stack { grid-template-columns: 1fr; }
+  .neuro-box { min-height: auto; }
+  .tasks-heading h2 { font-size: 20px; }
+  .bottom { align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="logo" aria-hidden="true">✧</span> Нейро Новый год
+  </div>
+  <button class="author-toggle" id="authorBtn" title="Переключить режим предпросмотра">
+    Режим предпросмотра
+  </button>
+</header>
+
+<main>
+  <section class="intro-row">
+    <div>
+      <div class="eyebrow">Декабрь · Время открытий</div>
+      <h1>Нейро Новый год</h1>
+      <p class="intro">
+        31 день маленьких открытий. Тренируем внимание и память,
+        играем с математикой и создаём новогоднее настроение.
+      </p>
+    </div>
+    <div class="intro-note">
+      Каждый день — новая идея для мозга.
+      Открывайте окошки, пробуйте задания и делитесь открытиями.
+    </div>
+  </section>
+
+  <section class="calendar-strip">
+    <div class="settings-head">
+      <h2>Декабрь</h2>
+      <span class="progress-text" id="progressText">Доступно: 1 из 31</span>
+    </div>
+    <div class="grid-days" id="daysGrid" role="group" aria-label="Дни декабря"></div>
+    <p class="legend-note">
+      Выберите день, чтобы открыть его пожелание, нейропрактику
+      и математическую задачу.
+    </p>
+  </section>
+
+  <div class="layout">
+    <section class="day-feature" aria-label="Пожелание дня">
+      <div class="day-feature-top">
+        <span class="stamp" id="stamp">1 ДЕКАБРЯ</span>
+        <span class="day-label">Маленькое открытие</span>
+      </div>
+      <div class="medal" id="medalNum" aria-hidden="true">1</div>
+      <p class="wish" id="wishText" aria-live="polite"></p>
+    </section>
+
+    <section class="tasks-area">
+      <div class="tasks-heading">
+        <h2>Открытие дня</h2>
+        <span>Практика · Математика</span>
+      </div>
+
+      <div class="cards-stack">
+        <div class="neuro-box">
+          <div class="neuro-title">Нейропрактика дня · 1 минута</div>
+          <div class="neuro-text" id="practiceText"></div>
+        </div>
+
+        <div class="neuro-box">
+          <div class="neuro-title">Математический фокус</div>
+          <!-- Добавили контейнер для названия задачи -->
+          <div class="math-title" id="mathTitle"></div>
+          <div class="neuro-text" id="mathText"></div>
+          <button class="answer-btn" id="showAnsBtn">Показать ответ</button>
+          <div class="answer-text" id="answerText"></div>
+        </div>
+      </div>
+
+      <div class="bottom">
+        <button class="copy" id="copyBtn">Скопировать пожелание и практику</button>
+        <span class="status" id="statusText" role="status"></span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-links">
+    ✧ Сообщество автора: <a href="https://vk.ru/mathforlife" target="_blank" rel="noopener noreferrer">Математика онлайн | Людмила Еремкина</a>
+  </div>
+  <div>Новогодний адвент-календарь для хорошего настроения и вдохновения. Создан с любовью ✧</div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const adventData = {
+  1: {
+    wish: "Декабрь начинается. Пусть в этом месяце будет место не только спискам дел, но и тихому удивлению.",
+    practice: "Выберите 3 зимних аромата (мандарин, хвоя, корица) и осознанно вдохните хотя бы один из них — обоняние напрямую перезагружает эмоциональную память.",
+    mathTitle: "Новогодние гирлянды",
+    math: "Лампочки в гирлянде повторяются в таком порядке: красная, синяя, зелёная, жёлтая. Какого цвета будет 2027-я лампочка?",
+    answer: "Зелёная. Цвета повторяются через каждые 4 лампочки. 2027-я окажется третьей в очередном повторе."
+  },
+  2: {
+    wish: "Пусть сложные задачи сегодня раскладываются на простые и понятные шаги.",
+    practice: "Попробуйте сегодня чистить зубы или размешивать чай недоминантной (левой, если вы правша) рукой — это строит новые нейронные связи.",
+    mathTitle: "Снежные запасы",
+    math: "На полке лежат 15 снежков и шишек. Снежков на 5 больше, чем шишек. Сколько шишек лежит на полке?",
+    answer: "5 шишек. Если убрать лишние 5 снежков, останется поровну: 10 предметов. Значит, шишек 5."
+  },
+  3: {
+    wish: "Желаю найти сегодня 5 минут тишины, в которой рождаются самые тёплые идеи.",
+    practice: "Упражнение «Ухо — нос»: левой рукой возьмитесь за кончик носа, правой — за левое ухо. Хлопните и поменяйте руки. Сделайте 8 раз.",
+    mathTitle: "Считаем двойки",
+    math: "Сколько раз цифра 2 встречается в записи чисел от 1 до 31?",
+    answer: "13 раз. В числах от 1 до 31 цифра 2 встречается 10 раз в разряде десятков и ещё 3 раза в разряде единиц."
+  },
+  4: {
+    wish: "Пусть привычная дорога сегодня приведёт к маленькому, но очень приятному открытию.",
+    practice: "Смените маршрут: пройдите до дома или магазина другой улицей, замечая детали, мимо которых обычно проходите на автопилоте.",
+    mathTitle: "Снеговики",
+    math: "Три снеговика за три минуты скатали три снежных кома. Сколько снежных комов скатают шесть снеговиков за шесть минут?",
+    answer: "12 комов. Каждый снеговик скатывает один ком за три минуты. За шесть минут он скатает два кома."
+  },
+  5: {
+    wish: "Пусть рядом окажется человек, с которым можно просто помолчать или посмеяться без повода.",
+    practice: "Нейро-фокус: найдите вокруг себя в комнате 5 предметов строго треугольной формы — это активирует зрительный гнозис.",
+    mathTitle: "Монетки",
+    math: "Можно ли набрать 25 рублей десятью монетами достоинством 1, 3 и 5 рублей?",
+    answer: "Нет. Сумма десяти нечётных чисел всегда будет чётной, а 25 — нечётное число."
+  },
+  6: {
+    wish: "Разрешите себе сегодня сделать на одно срочное дело меньше, а на одну улыбку больше.",
+    practice: "Сделайте нейрогимнастику «Кулак — ребро — ладонь» обеими руками одновременно 10 раз под любимую зимнюю мелодию.",
+    mathTitle: "Варежки",
+    math: "В коробке лежат 5 красных и 5 синих варежек. Сколько варежек нужно достать в темноте, чтобы точно получить две одного цвета?",
+    answer: "3 варежки. Первые две могут оказаться разных цветов. Третья обязательно совпадёт по цвету с одной из них."
+  },
+  7: {
+    wish: "Пусть вечер подарит мягкий свет, уютную чашку чая и чувство, что всё идёт правильно.",
+    practice: "Перед сном вспомните 3 хороших события сегодняшнего дня в обратном порядке (от вечера к утру) — отличная тренировка рабочей памяти.",
+    mathTitle: "Снежные шары",
+    math: "В мешке лежат красные и золотые шары. Сколько шаров нужно достать не глядя, чтобы гарантированно получить два шара одного цвета?",
+    answer: "3 шара. Даже если первые два шара будут разного цвета, третий обязательно совпадёт по цвету с одним из них."
+  },
+  8: {
+    wish: "Желаю заметить красоту в самой обычной детали — в морозном узоре или тёплом свете окна.",
+    practice: "Поставьте таймер на 60 секунд и просто наблюдайте за огоньками гирлянды или пламенем свечи, отпустив все мысли.",
+    mathTitle: "Часы",
+    math: "Какой угол образуют стрелки часов ровно в 3 часа?",
+    answer: "90 градусов. Минутная стрелка указывает на 12, а часовая — на 3. Получается прямой угол."
+  },
+  9: {
+    wish: "Пусть у вашей смелой идеи сегодня появится первый вдохновлённый союзник.",
+    practice: "Напишите на листе бумаги своё имя одновременно двумя руками (правой — обычно, левой — зеркально).",
+    mathTitle: "Деревянные палочки",
+    math: "У тебя есть три целые палочки. Ты разломил одну из них пополам. Сколько концов стало у всех получившихся частей?",
+    answer: "8 концов. Теперь у нас четыре отдельные части, у каждой по два конца."
+  },
+  10: {
+    wish: "Пусть в списке дел сегодня обязательно найдётся пункт «просто порадовать себя».",
+    practice: "Закройте глаза на 30 секунд и прислушайтесь: выделите 4 разных звука вокруг вас от самого близкого до самого далёкого.",
+    mathTitle: "Снегири",
+    math: "На ветке сидели снегири. Один снегирь впереди двух, один позади двух и один между двумя. Сколько всего снегирей?",
+    answer: "3 снегиря. Они сидели в ряд. Средний был впереди одного и позади другого."
+  },
+  11: {
+    wish: "Желаю разговора, после которого на душе становится светло и спокойно.",
+    practice: "Сделайте 10 перекрёстных шагов на месте: правый локоть тянется к левому колену и наоборот — включает межполушарное взаимодействие.",
+    mathTitle: "Квадратный стол",
+    math: "У квадратного стола отпилили один угол прямым срезом. Сколько углов стало у стола?",
+    answer: "5 углов. Вместо одного срезанного угла появились два новых."
+  },
+  12: {
+    wish: "Пусть предновогодняя суета обойдёт стороной, оставив только приятное предвкушение.",
+    practice: "Возьмите в руки мандарин или шишку, закройте глаза и 30 секунд исследуйте фактуру пальцами, словно видите предмет впервые.",
+    mathTitle: "Мандарины",
+    math: "Два отца и два сына купили три мандарина. Каждый получил по одному. Как такое возможно?",
+    answer: "Их было трое: дедушка, отец и сын. Дедушка и отец — два отца, а отец и сын — два сына."
+  },
+  13: {
+    wish: "Пусть давняя загадка или сложный вопрос сегодня откроет свой простой ответ.",
+    practice: "Попробуйте читать любой короткий абзац текста, перевернув книгу или телефон вверх ногами — мощная встряска для зрительной коры.",
+    mathTitle: "Новогодние свечи",
+    math: "На праздничном столе горели 7 свечей. Две свечи потушили. Сколько свечей останется к утру?",
+    answer: "Две свечи. Остальные свечи догорят за ночь."
+  },
+  14: {
+    wish: "Желаю неспешного утра с любимой кружкой в руках и добрыми мыслями.",
+    practice: "Сделайте «Колечки»: поочерёдно соединяйте большой палец с указательным, средним, безымянным и мизинцем на обеих руках одновременно (туда и обратно 5 раз).",
+    mathTitle: "Снежные работы",
+    math: "Пять снеговиков за пять часов расчистили пять дорожек. Сколько снеговиков нужно, чтобы расчистить 100 таких дорожек за 100 часов?",
+    answer: "5 снеговиков. Каждый снеговик за пять часов расчищает одну дорожку. За 100 часов он успеет расчистить 20 дорожек. Пять снеговиков расчистят 100 дорожек."
+  },
+  15: {
+    wish: "Экватор декабря! Оглянитесь назад и похвалите себя за всё, что уже получилось.",
+    practice: "Нарисуйте в воздухе обеими руками одновременно симметричную снежинку или знак бесконечности (горизонтальную восьмёрку) 8 раз.",
+    mathTitle: "Считаем снежинки",
+    math: "Сложи все числа от 1 до 10. Какой получится результат?",
+    answer: "55."
+  },
+  16: {
+    wish: "Пусть случайная встреча или сообщение сегодня подарят чудесную идею.",
+    practice: "В течение 1 минуты называйте вслух цвета предметов вокруг вас, но с задержкой: смотрите на красный шар, а говорите цвет предыдущего предмета.",
+    mathTitle: "Загадочный кирпич",
+    math: "Кирпич весит 1 килограмм и ещё половину собственного веса. Сколько весит кирпич?",
+    answer: "2 килограмма. Если половина кирпича весит 1 килограмм, то весь кирпич весит 2 килограмма."
+  },
+  17: {
+    wish: "Желаю лёгкости в принятии решений и уверенности в выбранном пути.",
+    practice: "Мягко помассируйте мочки ушей и козелки 30 секунд — это рефлекторно стимулирует блуждающий нерв и снижает уровень стресса.",
+    mathTitle: "Часовая стрелка",
+    math: "Сколько полных кругов совершает часовая стрелка за сутки?",
+    answer: "2 круга. Один круг она проходит за 12 часов, а за сутки — два."
+  },
+  18: {
+    wish: "Пусть в дне будет поровну вдохновляющего дела и уютного отдыха.",
+    practice: "Попробуйте 2 минуты ходить по квартире спиной вперёд (аккуратно, в безопасном пространстве) — включается мозжечок и пространственная ориентация.",
+    mathTitle: "Снежная ночь",
+    math: "Сейчас полночь, за окном идёт снег. Будет ли светло через 72 часа?",
+    answer: "Нет. Через 72 часа снова будет полночь."
+  },
+  19: {
+    wish: "Пусть сегодня найдутся самые точные и тёплые слова для важного человека.",
+    practice: "Придумайте за 45 секунд 7 необычных способов использования обычной ёлочной мишуры — тренируем дивергентное (креативное) мышление.",
+    mathTitle: "Улитка-путешественница",
+    math: "Улитка ползёт по дереву высотой 10 метров. За день она поднимается на 3 метра, а за ночь спускается на 2 метра. За сколько дней она доберётся до вершины?",
+    answer: "За 8 дней. За сутки улитка продвигается на 1 метр. Но в последний день она поднимется на 10 метров и уже не будет сползать вниз."
+  },
+  20: {
+    wish: "Желаю сохранить самый светлый момент сегодняшнего дня в копилку памяти.",
+    practice: "Дыхание по квадрату: вдох на 4 счёта, пауза 4, выдох 4, пауза 4. Сделайте 4 цикла, чтобы мгновенно успокоить нервную систему.",
+    mathTitle: "Большая семья",
+    math: "У шести братьев есть одна общая сестра. Сколько всего детей в семье?",
+    answer: "7 детей. У всех шести братьев одна и та же сестра."
+  },
+  21: {
+    wish: "День зимнего солнцестояния — самая длинная ночь позади, впереди становится больше света!",
+    practice: "Включите самую яркую лампу или гирлянду и назовите 5 вещей, за которые вы благодарны уходящему году.",
+    mathTitle: "Цифровая загадка",
+    math: "Что больше: сумма или произведение цифр от 0 до 9?",
+    answer: "Сумма. Сумма равна 45, а произведение — 0, потому что среди цифр есть ноль."
+  },
+  22: {
+    wish: "Пусть близкий человек обнимет или поддержит в самый нужный момент.",
+    practice: "Упражнение «Лезгинка»: левая рука в кулаке, большой палец в сторону, правая ладонь горизонтально касается мизинца левой. Меняем руки 8 раз.",
+    mathTitle: "Римские цифры",
+    math: "Можно ли с помощью трёх спичек составить римскую цифру IV?",
+    answer: "Да. Для I нужна одна спичка, для V — две."
+  },
+  23: {
+    wish: "Пусть подготовка к празднику приносит радость процесса, а не гонку за идеалом.",
+    practice: "Попробуйте упаковать подарок или завязать бант, используя только по 3 пальца на каждой руке (без указательных).",
+    mathTitle: "Найди число",
+    math: "Половина половины числа равна 5. Какое это число?",
+    answer: "20. Если половина половины равна 5, то половина равна 10, а всё число — 20."
+  },
+  24: {
+    wish: "Желаю поймать то самое детское ощущение, когда чудо уже на пороге.",
+    practice: "Посмотрите в окно и найдите в облаках или ветвях деревьев какой-нибудь сказочный силуэт — активируем воображение.",
+    mathTitle: "Календарная загадка",
+    math: "Сколько месяцев в году имеют 28 дней?",
+    answer: "Все 12 месяцев. В каждом месяце есть как минимум 28 дней."
+  },
+  25: {
+    wish: "Пусть сегодня в доме пахнет чем-нибудь вкусным и уютным.",
+    practice: "Ешьте сегодня один мандарин или конфету максимально медленно, фиксируя все оттенки вкуса без телефона и телевизора.",
+    mathTitle: "Яблоки в корзине",
+    math: "Пять детей поделили пять яблок так, что каждый получил по одному яблоку, но одно яблоко осталось в корзине. Как это возможно?",
+    answer: "Последний ребёнок получил яблоко вместе с корзиной. Яблоко осталось в корзине, но корзина досталась последнему ребёнку."
+  },
+  26: {
+    wish: "Пусть знакомая зимняя мелодия сегодня вернёт самое доброе воспоминание.",
+    practice: "Попробуйте настучать ритм «В лесу родилась ёлочка» правой рукой по столу, а левой одновременно гладить себя по плечу.",
+    mathTitle: "Шоколадная задачка",
+    math: "Шоколадка стоит 50 рублей и ещё половину своей стоимости. Сколько стоит шоколадка?",
+    answer: "100 рублей. Половина стоимости — 50 рублей. Значит, вся шоколадка стоит 100 рублей."
+  },
+  27: {
+    wish: "Пусть осталось совсем немного до боя курантов — разрешите себе выдохнуть и замедлиться.",
+    practice: "Расфокусировка: посмотрите на кончик носа 3 секунды, затем переведите взгляд на самую дальнюю точку за окном на 5 секунд. Повторите 5 раз.",
+    mathTitle: "Геометрическая загадка",
+    math: "Сколько треугольников можно составить из трёх спичек?",
+    answer: "Один треугольник. Три спички — это три стороны одного треугольника."
+  },
+  28: {
+    wish: "Желаю встретить человека или услышать фразу, которая согреет на всю неделю.",
+    practice: "Напишите 3 главных открытия о себе за этот год от руки на красивом листе бумаги — письмо от руки включает моторную кору глубже клавиатуры.",
+    mathTitle: "Лилии на озере",
+    math: "Лилии каждый день занимают в два раза больше поверхности озера, чем накануне. Если всё озеро покроется лилиями на 20-й день, то на какой день оно будет покрыто наполовину?",
+    answer: "На 19-й день. На следующий день площадь лилий удвоится и покроет всё озеро."
+  },
+  29: {
+    wish: "Пусть всё лишнее останется в старом году, а с собой возьмётся только лёгкость и интерес.",
+    practice: "Сделайте «Перекрёстный поклон»: обнимите себя за плечи так, чтобы правая рука была сверху, глубоко вдохните; затем поменяйте руки (левая сверху).",
+    mathTitle: "Найди два числа",
+    math: "Сумма двух чисел равна 29, а разность — 5. Какие это числа?",
+    answer: "17 и 12. 17 + 12 = 29, а 17 − 12 = 5."
+  },
+  30: {
+    wish: "Завтра главный вечер года! Пусть сегодняшний день пройдёт без спешки и с улыбкой.",
+    practice: "Вспомните самую смешную или нелепую историю этого года и искренне посмейтесь — смех снижает кортизол и запускает выработку эндорфинов.",
+    mathTitle: "Восьмёрки",
+    math: "Используй ровно восемь цифр 8 и знаки сложения, чтобы получить 1000.",
+    answer: "888 + 88 + 8 + 8 + 8 = 1000."
+  },
+  31: {
+    wish: "С наступающим Новым годом! Пусть в 2027-м ваш мозг всегда находит красивые решения, а сердце — поводы для счастья!",
+    practice: "За минуту до полуночи сделайте глубокий вдох, почувствуйте опору стоп на полу и загадайте желание как уже понятный маршрут.",
+    mathTitle: "Последняя загадка",
+    math: "Найди произведение цифр числа 2027, а затем умножь его на сумму этих цифр. Что получится?",
+    answer: "0. Произведение цифр числа 2027 равно нулю, потому что в числе есть цифра 0."
+  }
+};
+
+// Определение текущей даты и режима доступа
+const now = new Date();
+const isDecember = now.getMonth() === 11; // 11 = Декабрь
+const currentDay = isDecember ? now.getDate() : 1;
+let authorMode = !isDecember; // Вне декабря автоматически включён режим предпросмотра
+let selectedDay = currentDay;
+
+function updateAuthorBtn() {
+  $('authorBtn').textContent = authorMode ? 'Предпросмотр: Все дни 🔓' : 'Календарь: По датам 🔒';
+}
+
+$('authorBtn').onclick = () => {
+  authorMode = !authorMode;
+  updateAuthorBtn();
+  buildGrid();
+};
+
+function buildGrid() {
+  const grid = $('daysGrid');
+  grid.innerHTML = '';
+  let unlockedCount = 0;
+  
+  for (let d = 1; d <= 31; d++) {
+    const isUnlocked = authorMode || (isDecember && d <= currentDay);
+    if (isUnlocked) unlockedCount++;
+    
+    const btn = document.createElement('button');
+    btn.className = 'day-btn' + (isUnlocked ? '' : ' locked') + (isDecember && d === currentDay ? ' today' : '');
+    btn.setAttribute('aria-pressed', d === selectedDay ? 'true' : 'false');
+    btn.innerHTML = `<span>${d}</span>` + (isUnlocked ? '' : '<span class="lock-icon">🔒</span>');
+    
+    btn.onclick = () => {
+      if (!isUnlocked) {
+        $('statusText').textContent = `Это окошко откроется ${d} декабря ✧`;
+        setTimeout(() => { $('statusText').textContent = ''; }, 2500);
+        return;
+      }
+      selectedDay = d;
+      buildGrid();
+      renderCard(d);
+    };
+    grid.appendChild(btn);
+  }
+  $('progressText').textContent = `Доступно: ${unlockedCount} из 31`;
+}
+
+function renderCard(day) {
+  const data = adventData[day];
+  $('stamp').textContent = `${day} ДЕКАБРЯ`;
+  $('medalNum').textContent = day;
+  $('wishText').textContent = data.wish;
+  $('practiceText').textContent = data.practice;
+  
+  // Выводим название задачи и её текст
+  $('mathTitle').textContent = data.mathTitle;
+  $('mathText').textContent = data.math;
+  
+  $('answerText').textContent = data.answer;
+  $('answerText').classList.remove('visible');
+  $('showAnsBtn').textContent = 'Показать ответ';
+  $('statusText').textContent = '';
+}
+
+$('showAnsBtn').onclick = () => {
+  const ans = $('answerText');
+  const isShown = ans.classList.toggle('visible');
+  $('showAnsBtn').textContent = isShown ? 'Скрыть ответ' : 'Показать ответ';
+};
+
+// Копирование с резервным механизмом
+$('copyBtn').onclick = async () => {
+  const data = adventData[selectedDay];
+  const value = [
+    `✧ Нейро Новый год · ${selectedDay} декабря`,
+    data.wish,
+    `Нейропрактика: ${data.practice}`,
+    `Фокус дня: ${data.mathTitle} — ${data.math}`
+  ].join('\n\n');
+  
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const t = document.createElement('textarea');
+    t.value = value;
+    document.body.append(t);
+    t.select();
+    const ok = document.execCommand('copy');
+    t.remove();
+    if (!ok) {
+      const r = document.createRange();
+      r.selectNodeContents($('wishText'));
+      const s = getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+      $('statusText').textContent = 'Текст выделен. Выберите «Копировать».';
+      return;
+    }
+  }
+  $('statusText').textContent = 'Карточка дня скопирована';
+  setTimeout(() => { $('statusText').textContent = ''; }, 2500);
+};
+
+// Инициализация
+updateAuthorBtn();
+buildGrid();
+renderCard(selectedDay);
+</script>
+</body>
+</html>
